@@ -18,6 +18,8 @@ from lib.data import (
     SITIO_PAGAMENTO_PENDENTE,
     SITIO_PREJUIZO_4,
     SITIO_A_RECEBER,
+    SITIO_REEMBOLSO_RECEBIDO_DATA,
+    SITIO_SALDO_A_RECEBER,
     SITIO_VENDA_DATA,
     SITIO_VENDA_VALOR,
     SITIO_VENDA_SINAL,
@@ -62,7 +64,7 @@ df_bens = load_bens()
 _est = saldo_estocado_atual(df_saldo)
 estocado = sum(_est.values()) if _est else 0.0
 _imob = patrimonio_imobilizado(df_bens)
-# A receber = recebíveis de prazo incerto (mútuo Empresta + sítio) — bucket próprio, não é
+# A receber = recebíveis de prazo incerto (mútuo Empresta; sítio recebido 13/11/26) — bucket próprio, não é
 # Investível (sem liquidez de banco) nem Imobilizado (não é bem físico).
 a_receber = valor_a_receber_hoje(df_lanc)
 # 17/09/2026: recebimentos parciais do mútuo (Tipo=Investimento, Sub='Mútuo Empresta', negativo)
@@ -213,7 +215,7 @@ st.markdown(
       </div>
     </div>
     <div style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(12,60,45,0.06)">
-      <div style="font-size:12.5px;color:#5C6B62;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Sítio — regularização ITCD <span style="background:{COR['investimento']};color:#fff;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px">ESCRITURADO {SITIO_ESCRITURA_DATA.strftime('%d/%m/%y')}</span></div>
+      <div style="font-size:12.5px;color:#5C6B62;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Sítio — regularização ITCD <span style="background:{COR['investimento']};color:#fff;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px">ESCRITURADO {SITIO_ESCRITURA_DATA.strftime('%d/%m/%y')}</span><span style="background:{COR['investimento']};color:#fff;border-radius:8px;padding:1px 8px;margin-left:6px;font-size:11px">REEMBOLSO RECEBIDO {SITIO_REEMBOLSO_RECEBIDO_DATA.strftime('%d/%m/%y')}</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13px">
         <div style="color:#5C6B62">Venda (compromisso assinado, Clicksign)</div><div style="text-align:right;font-weight:700">{fmt(SITIO_VENDA_VALOR)}</div>
         <div style="color:#5C6B62">· Sinal no ato ({SITIO_VENDA_DATA.strftime('%d/%m/%Y')})</div><div style="text-align:right;font-weight:700">{fmt(SITIO_VENDA_SINAL)}</div>
@@ -222,8 +224,10 @@ st.markdown(
         <div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;color:#5C6B62">Já pago (cartório + parcelas Nov/25-Fev/26)</div><div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;text-align:right;font-weight:700">{fmt(SITIO_JA_PAGO)}</div>
         <div style="color:#5C6B62">+ Pagamento confirmado (CDA Wesley, 12/08/26)</div><div style="text-align:right;font-weight:700">{fmt(SITIO_PAGAMENTO_PENDENTE)}</div>
         <div style="color:#5C6B62">− Prejuízo dos 4 herdeiros (assumido pelo Wesley)</div><div style="text-align:right;font-weight:700;color:{COR['alerta']}">-{fmt(SITIO_PREJUIZO_4)}</div>
-        <div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;color:#1C2420;font-weight:800">A acertar com a mãe (reembolso)</div>
-        <div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;text-align:right;font-weight:800;color:{COR['alerta']}">{fmt(SITIO_A_RECEBER)}</div>
+        <div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;color:#5C6B62">= Reembolso acertado com a mãe · recebido em {SITIO_REEMBOLSO_RECEBIDO_DATA.strftime('%d/%m/%Y')} (planilha, Receita · Sítio)</div>
+        <div style="border-top:1px solid #E1EAE4;margin-top:4px;padding-top:6px;text-align:right;font-weight:700;color:{COR['investimento']}">{fmt(SITIO_A_RECEBER)} ✓</div>
+        <div style="color:#1C2420;font-weight:800">Saldo a receber</div>
+        <div style="text-align:right;font-weight:800">{fmt(SITIO_SALDO_A_RECEBER)}</div>
       </div>
     </div>
     """,
@@ -233,8 +237,9 @@ st.caption(
     "recebíveis de prazo incerto — sem a liquidez de um saldo em banco (não dá pra sacar quando "
     "quiser), mas também não são bem físico (não é Imobilizado). Mútuo Empresta: a empresa paga "
     "conforme disponibilidade de caixa. Sítio: vendido em 08/10/2026 (R$950 mil, dinheiro fica com a "
-    "mãe pro apartamento dela) — o reembolso da regularização do ITCD se acerta com ela; detalhe "
-    "do cálculo em Pagamentos Sítio/ANALISE_PROTESTO_ITCD_11-08.md."
+    "mãe pro apartamento dela) — o reembolso da regularização do ITCD (R$ 16.659,08) foi recebido em "
+    "13/11/2026 e já está como receita na planilha; o sítio saiu do A Receber. Detalhe do cálculo em "
+    "Pagamentos Sítio/ANALISE_PROTESTO_ITCD_11-08.md."
 )
 
 # ============== Sob custódia — não é patrimônio (caixa da pelada) ==============

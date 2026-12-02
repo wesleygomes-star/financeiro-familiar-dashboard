@@ -604,7 +604,12 @@ SITIO_ESCRITURA_DATA = datetime(2026, 11, 4)    # data da lavratura (dentro do p
 SITIO_JA_PAGO = 20_444.84  # cartório (2 inventários) + parcelas ITCD Nov/25-Fev/26, aba "Custo Sítio" linha 26
 SITIO_PAGAMENTO_PENDENTE = 7_802.44  # CDA Wesley (BH) — pago em 12/08/26 (confirmado)
 SITIO_PREJUIZO_4 = 11_588.20  # custas de protesto + estimativa de rompimento, dos 4 herdeiros — assumido pelo Wesley
-SITIO_A_RECEBER = SITIO_JA_PAGO + SITIO_PAGAMENTO_PENDENTE - SITIO_PREJUIZO_4  # R$16.659,08
+SITIO_A_RECEBER = SITIO_JA_PAGO + SITIO_PAGAMENTO_PENDENTE - SITIO_PREJUIZO_4  # R$16.659,08 (valor do acerto)
+# Reembolso RECEBIDO em 13/11/2026 (Zap "16659,08 recebimento impostos Sítio"; planilha L3444, Receita ·
+# Outras Receitas · Sítio). A partir daí o sítio não é mais recebível: saldo a receber = 0 e o valor
+# entra no caixa/receita de nov/26 pela própria planilha. Confirmado pelo Wesley em 02/12/2026.
+SITIO_REEMBOLSO_RECEBIDO_DATA = datetime(2026, 11, 13)
+SITIO_SALDO_A_RECEBER = 0.0
 
 
 def mutuo_recebido_apos_base(df_lanc: pd.DataFrame) -> float:
@@ -632,8 +637,8 @@ def mutuo_empresta_hoje(df_lanc: pd.DataFrame = None) -> float:
 
 def valor_a_receber_hoje(df_lanc: pd.DataFrame = None) -> float:
     """Soma dos recebíveis de prazo incerto: mútuo Empresta (corrigido pelo CDI, líquido dos
-    recebimentos parciais lançados) + sítio (fixo — venda assinada 08/10/26, acertar com a mãe)."""
-    return mutuo_empresta_hoje(df_lanc) + SITIO_A_RECEBER
+    recebimentos parciais lançados) + saldo do sítio (0 desde 13/11/26 — reembolso recebido, L3444)."""
+    return mutuo_empresta_hoje(df_lanc) + SITIO_SALDO_A_RECEBER
 
 
 # Caixa da Pelada de Futevôlei — dinheiro da galera (mensalidades + avulsos) que passa pela
